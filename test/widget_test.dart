@@ -8,9 +8,9 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-import 'package:soildex/main.dart';
-import 'package:soildex/models/mock_data.dart';
+import 'package:soildex/app.dart';
 import 'package:soildex/models/soil_models.dart';
+import 'package:soildex/models/mock_data.dart';
 import 'package:soildex/screens/auth_screen.dart';
 import 'package:soildex/screens/admin_survey_analytics_screen.dart';
 import 'package:soildex/screens/cabadbaran_heatmap_screen.dart';
