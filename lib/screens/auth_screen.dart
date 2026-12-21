@@ -1,8 +1,10 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
+import '../widgets/soil_form_widgets.dart';
 import 'dashboard_screen.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -37,11 +39,13 @@ class _AuthScreenState extends State<AuthScreen> {
   void initState() {
     super.initState();
     _isRegistering = widget.initialRegister;
+
     if (widget.initialMessage != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(widget.initialMessage!)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(widget.initialMessage!)),
+          );
         }
       });
     }
@@ -58,6 +62,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   List<MapEntry<String, bool>> get _passwordRequirements {
     final password = _passwordController.text;
+
     return [
       MapEntry('At least 8 characters', password.length >= 8),
       MapEntry(
@@ -68,7 +73,10 @@ class _AuthScreenState extends State<AuthScreen> {
         'At least 1 lowercase letter',
         RegExp(r'[a-z]').hasMatch(password),
       ),
-      MapEntry('At least 1 number', RegExp(r'[0-9]').hasMatch(password)),
+      MapEntry(
+        'At least 1 number',
+        RegExp(r'[0-9]').hasMatch(password),
+      ),
       MapEntry(
         'At least 1 special character',
         RegExp(r'[^A-Za-z0-9]').hasMatch(password),
@@ -77,14 +85,19 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   String? _passwordValidationMessage(String? value) {
-    if (value == null || value.isEmpty) return 'Enter your password.';
+    if (value == null || value.isEmpty) {
+      return 'Enter your password.';
+    }
+
     if (utf8.encode(value).length > 72) {
       return 'Password cannot exceed 72 UTF-8 bytes.';
     }
+
     final missing = _passwordRequirements
         .where((requirement) => !requirement.value)
         .map((requirement) => requirement.key.toLowerCase())
         .toList();
+
     return missing.isEmpty
         ? null
         : 'Password must include ${missing.join(', ')}.';
@@ -99,8 +112,10 @@ class _AuthScreenState extends State<AuthScreen> {
       _isSubmitting = true;
       _error = null;
     });
+
     try {
       final username = _usernameController.text.trim();
+
       if (_isRegistering) {
         await ApiService.instance.register(
           username: username,
@@ -117,6 +132,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) {
         return;
       }
+
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -129,20 +145,25 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ),
         );
+
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute<void>(builder: (context) => const DashboardScreen()),
+        MaterialPageRoute<void>(
+          builder: (context) => const DashboardScreen(),
+        ),
         (route) => false,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      final message = error is ApiException ? error.message : error.toString();
+
+      final message =
+          error is ApiException ? error.message : error.toString();
+
       setState(() {
         _error = message;
-        _validationError =
-            error is ApiException &&
+        _validationError = error is ApiException &&
             (error.statusCode == 400 || error.statusCode == 422);
       });
     } finally {
@@ -186,15 +207,15 @@ class _AuthScreenState extends State<AuthScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 28),
+
                 if (_error != null) ...[
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color:
-                          (_validationError
-                                  ? Colors.orange.shade100
-                                  : Colors.red.shade100)
-                              .withValues(alpha: 0.75),
+                      color: (_validationError
+                              ? Colors.orange.shade100
+                              : Colors.red.shade100)
+                          .withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -218,35 +239,38 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                TextFormField(
+
+                SoilTextField(
                   controller: _usernameController,
+                  label: _isRegistering
+                      ? 'Username'
+                      : 'Username or email',
+                  prefixIcon: const Icon(Icons.person_outline),
                   maxLength: _isRegistering ? 80 : null,
-                  textInputAction: _isRegistering
-                      ? TextInputAction.next
-                      : TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: _isRegistering
-                        ? 'Username'
-                        : 'Username or email',
-                    prefixIcon: const Icon(Icons.person_outline),
-                  ),
+                  textInputAction: TextInputAction.next,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
+                    final username = value?.trim() ?? '';
+
+                    if (username.isEmpty) {
                       return _isRegistering
                           ? 'Enter a username.'
                           : 'Enter your username or email.';
                     }
-                    if (_isRegistering && value.trim().length < 3) {
+
+                    if (_isRegistering && username.length < 3) {
                       return 'Username must be at least 3 characters.';
                     }
+
                     if (_isRegistering &&
                         !RegExp(r'^[A-Za-z0-9._-]{3,80}$')
-                            .hasMatch(value.trim())) {
+                            .hasMatch(username)) {
                       return 'Use 3 to 80 letters, numbers, dots, underscores, or hyphens.';
                     }
+
                     return null;
                   },
                 ),
+
                 if (_isRegistering) ...[
                   const SizedBox(height: 16),
                   TextFormField(
@@ -260,15 +284,19 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     validator: (value) {
                       final email = value?.trim() ?? '';
+
                       if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                           .hasMatch(email)) {
                         return 'Enter a valid email address.';
                       }
+
                       return null;
                     },
                   ),
                 ],
+
                 const SizedBox(height: 16),
+
                 TextFormField(
                   controller: _passwordController,
                   obscureText: !_showPassword,
@@ -277,13 +305,16 @@ class _AuthScreenState extends State<AuthScreen> {
                       : TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       tooltip: _showPassword
                           ? 'Hide password'
                           : 'Show password',
-                      onPressed: () =>
-                          setState(() => _showPassword = !_showPassword),
+                      onPressed: () {
+                        setState(() {
+                          _showPassword = !_showPassword;
+                        });
+                      },
                       icon: Icon(
                         _showPassword
                             ? Icons.visibility_off_outlined
@@ -293,16 +324,20 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   onChanged: (_) => setState(() {}),
                   onFieldSubmitted: (_) {
-                    if (!_isRegistering) _submit();
+                    if (!_isRegistering) {
+                      _submit();
+                    }
                   },
                   validator: _isRegistering
                       ? _passwordValidationMessage
                       : (value) => value == null || value.isEmpty
-                            ? 'Enter your password.'
-                            : null,
+                          ? 'Enter your password.'
+                          : null,
                 ),
+
                 if (_isRegistering) ...[
                   const SizedBox(height: 8),
+
                   ..._passwordRequirements.map(
                     (requirement) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -316,8 +351,8 @@ class _AuthScreenState extends State<AuthScreen> {
                             color: requirement.value
                                 ? Theme.of(context).colorScheme.primary
                                 : Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                    .colorScheme
+                                    .onSurfaceVariant,
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -328,7 +363,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: !_showConfirmPassword,
@@ -340,9 +377,12 @@ class _AuthScreenState extends State<AuthScreen> {
                         tooltip: _showConfirmPassword
                             ? 'Hide password'
                             : 'Show password',
-                        onPressed: () => setState(
-                          () => _showConfirmPassword = !_showConfirmPassword,
-                        ),
+                        onPressed: () {
+                          setState(() {
+                            _showConfirmPassword =
+                                !_showConfirmPassword;
+                          });
+                        },
                         icon: Icon(
                           _showConfirmPassword
                               ? Icons.visibility_off_outlined
@@ -355,32 +395,35 @@ class _AuthScreenState extends State<AuthScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Confirm your password.';
                       }
+
                       if (value != _passwordController.text) {
                         return 'Passwords do not match.';
                       }
+
                       return null;
                     },
                   ),
                 ],
+
                 const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submit,
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_isRegistering ? 'Create Account' : 'Sign In'),
+
+                SoilPrimaryButton(
+                  onPressed: _submit,
+                  isLoading: _isSubmitting,
+                  label: _isRegistering ? 'Create Account' : 'Sign In',
                 ),
+
                 const SizedBox(height: 8),
+
                 TextButton(
                   onPressed: _isSubmitting
                       ? null
-                      : () => setState(() {
-                          _isRegistering = !_isRegistering;
-                          _error = null;
-                        }),
+                      : () {
+                          setState(() {
+                            _isRegistering = !_isRegistering;
+                            _error = null;
+                          });
+                        },
                   child: Text(
                     _isRegistering
                         ? 'Already have an account? Sign in'

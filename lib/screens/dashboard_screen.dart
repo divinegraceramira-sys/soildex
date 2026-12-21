@@ -14,6 +14,7 @@ import 'methodology_screen.dart';
 import 'notification_feed_sheet.dart';
 import 'previous_logs_screen.dart';
 import 'report_issue_dialog.dart';
+import 'report_form_screen.dart';
 import 'scan_screen.dart';
 import 'user_role_management_screen.dart';
 
@@ -219,6 +220,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           isDesktop
+          
               ? _buildDesktopBody(
                   user: user,
                   isAdmin: isAdmin,
@@ -520,6 +522,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: Icon(Icons.history),
                   label: 'My logs',
                 ),
+                NavigationDestination(
+                  icon: Icon(Icons.assignment_outlined),
+                  label: 'Report',
+                ),
               ],
               onDestinationSelected: (index) {
                 switch (index) {
@@ -531,6 +537,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     break;
                   case 3:
                     _open(const PreviousLogsScreen());
+                    break;
+                  case 4:
+                    _open(const ReportFormScreen());
                     break;
                 }
               },
@@ -682,6 +691,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Icons.info_outline,
                     'Methodology & Model',
                     () => _open(const MethodologyScreen()),
+                    compact: compactRail,
+                  ),
+                  _desktopNavigationTile(
+                    Icons.assignment_outlined,
+                    'Report Form',
+                    () => _open(const ReportFormScreen()),
                     compact: compactRail,
                   ),
                   _desktopNavigationTile(

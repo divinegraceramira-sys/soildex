@@ -315,7 +315,7 @@ class ApiService {
         body: jsonEncode({
           'category': category,
           'description': description,
-          'scan_id': ?scanId,
+          'scan_id': scanId,
         }),
       ),
     );
